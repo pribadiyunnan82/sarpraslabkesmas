@@ -1,0 +1,6 @@
+{
+  "name": "Sarpras OS",
+  "description": "Sistem Manajemen Sarana & Prasarana Terpusat untuk pengelolaan aset, ruangan, sirkulasi peminjaman, perawatan, dan pelaporan instansi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

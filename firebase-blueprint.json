@@ -1,0 +1,537 @@
+{
+  "entities": {
+    "Workspace": {
+      "title": "Workspace",
+      "description": "Pengaturan utama instansi dan identitas sekolah pada Sarpras OS.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "UID pemilik workspace",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "institutionName": {
+          "type": "string",
+          "description": "Nama sekolah atau instansi",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "institutionAddress": {
+          "type": "string",
+          "description": "Alamat lengkap instansi",
+          "maxLength": 240
+        },
+        "institutionPhone": {
+          "type": "string",
+          "description": "Nomor telepon instansi",
+          "maxLength": 40
+        },
+        "institutionEmail": {
+          "type": "string",
+          "description": "Email resmi instansi",
+          "maxLength": 100
+        },
+        "headmasterName": {
+          "type": "string",
+          "description": "Nama Kepala Labkesmas / Pimpinan",
+          "maxLength": 100
+        },
+        "headmasterNip": {
+          "type": "string",
+          "description": "NIP Kepala Labkesmas / Pimpinan",
+          "maxLength": 40
+        },
+        "sarprasCoordinator": {
+          "type": "string",
+          "description": "Nama Penanggung Jawab Sarpras",
+          "maxLength": 100
+        },
+        "academicYear": {
+          "type": "string",
+          "description": "Tahun anggaran aktif",
+          "minLength": 4,
+          "maxLength": 30
+        },
+        "logoPreset": {
+          "type": "string",
+          "enum": ["shield", "building", "book", "compass", "custom"]
+        },
+        "logoUrl": {
+          "type": "string",
+          "description": "URL atau data URL ringkas untuk logo instansi",
+          "maxLength": 32000
+        },
+        "seededDemo": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "institutionName",
+        "institutionAddress",
+        "institutionPhone",
+        "institutionEmail",
+        "headmasterName",
+        "headmasterNip",
+        "sarprasCoordinator",
+        "academicYear",
+        "logoPreset",
+        "logoUrl",
+        "seededDemo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Room": {
+      "title": "Room",
+      "description": "Data ruangan atau unit kerja pada Laboratorium Kesehatan Masyarakat.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "type": {
+          "type": "string",
+          "enum": ["Lab Pengujian", "Ruang Preparasi", "Ruang Sampling", "Ruang Kalibrasi", "Kantor", "Gudang", "Lainnya"]
+        },
+        "capacity": {
+          "type": "number"
+        },
+        "picName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "picContact": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "floor": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "condition": {
+          "type": "string",
+          "enum": ["Baik", "Perlu Perbaikan", "Renovasi"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "code",
+        "name",
+        "type",
+        "capacity",
+        "picName",
+        "picContact",
+        "floor",
+        "condition",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Asset": {
+      "title": "Asset",
+      "description": "Data inventaris barang / aset sarana dan prasarana.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "roomName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "availableQty": {
+          "type": "number"
+        },
+        "condition": {
+          "type": "string",
+          "enum": ["Baik", "Rusak Ringan", "Rusak Berat"]
+        },
+        "procurementDate": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "fundingSource": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "unitPrice": {
+          "type": "number"
+        },
+        "brand": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "code",
+        "name",
+        "category",
+        "roomId",
+        "roomName",
+        "quantity",
+        "availableQty",
+        "condition",
+        "procurementDate",
+        "fundingSource",
+        "unitPrice",
+        "brand",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Loan": {
+      "title": "Loan",
+      "description": "Transaksi sirkulasi peminjaman dan pengembalian barang.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "loanCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "borrowerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "borrowerRole": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "borrowerContact": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "assetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "assetCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "assetName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "borrowDate": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "dueDate": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "returnDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Dipinjam", "Terlambat", "Dikembalikan"]
+        },
+        "returnCondition": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "loanCode",
+        "borrowerName",
+        "borrowerRole",
+        "borrowerContact",
+        "assetId",
+        "assetCode",
+        "assetName",
+        "quantity",
+        "borrowDate",
+        "dueDate",
+        "returnDate",
+        "purpose",
+        "status",
+        "returnCondition",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Maintenance": {
+      "title": "Maintenance",
+      "description": "Riwayat dan jadwal perawatan atau perbaikan aset.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ticketCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "assetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "assetCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "assetName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "type": {
+          "type": "string",
+          "enum": ["Perbaikan", "Perawatan Rutin", "Kalibrasi", "Penggantian Suku Cadang"]
+        },
+        "scheduledDate": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "completedDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "technician": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "estimatedCost": {
+          "type": "number"
+        },
+        "actualCost": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Terjadwal", "Dalam Proses", "Selesai", "Dibatalkan"]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "ticketCode",
+        "assetId",
+        "assetCode",
+        "assetName",
+        "type",
+        "scheduledDate",
+        "completedDate",
+        "technician",
+        "estimatedCost",
+        "actualCost",
+        "status",
+        "description",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Log aktivitas terbaru pada sistem Sarpras OS.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "module": {
+          "type": "string",
+          "enum": ["Aset", "Ruangan", "Peminjaman", "Perawatan", "Pengaturan"]
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "actorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "timestampStr": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "module",
+        "action",
+        "detail",
+        "actorName",
+        "timestampStr",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/Workspace" },
+      "description": "Profil instansi dan pengaturan utama workspace."
+    },
+    "/workspaces/{workspaceId}/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/Room" },
+      "description": "Katalog ruangan dan penanggung jawab per workspace."
+    },
+    "/workspaces/{workspaceId}/assets/{assetId}": {
+      "schema": { "$ref": "#/entities/Asset" },
+      "description": "Daftar aset inventaris sarana dan prasarana."
+    },
+    "/workspaces/{workspaceId}/loans/{loanId}": {
+      "schema": { "$ref": "#/entities/Loan" },
+      "description": "Catatan peminjaman dan pengembalian aset."
+    },
+    "/workspaces/{workspaceId}/maintenance/{maintenanceId}": {
+      "schema": { "$ref": "#/entities/Maintenance" },
+      "description": "Catatan jadwal dan riwayat pemeliharaan aset."
+    },
+    "/workspaces/{workspaceId}/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Jejak aktivitas operasional terbaru."
+    }
+  }
+}

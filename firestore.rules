@@ -1,0 +1,374 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Phase 3: Primitive Definitions
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'pribadiyunnan82@gmail.com';
+    }
+
+    function isWorkspaceOwner(workspaceId) {
+      return isSignedIn()
+        && get(/databases/$(database)/documents/workspaces/$(workspaceId)).data.ownerId == request.auth.uid;
+    }
+
+    function isWorkspaceOwnerAfter(workspaceId) {
+      return isSignedIn()
+        && getAfter(/databases/$(database)/documents/workspaces/$(workspaceId)).data.ownerId == request.auth.uid;
+    }
+
+    function isValidWorkspace(data) {
+      return data.keys().hasAll([
+        'ownerId', 'institutionName', 'institutionAddress', 'institutionPhone',
+        'institutionEmail', 'headmasterName', 'headmasterNip', 'sarprasCoordinator',
+        'academicYear', 'logoPreset', 'logoUrl', 'seededDemo', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'institutionName', 'institutionAddress', 'institutionPhone',
+        'institutionEmail', 'headmasterName', 'headmasterNip', 'sarprasCoordinator',
+        'academicYear', 'logoPreset', 'logoUrl', 'seededDemo', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.institutionName is string && data.institutionName.size() >= 2 && data.institutionName.size() <= 120
+      && data.institutionAddress is string && data.institutionAddress.size() <= 240
+      && data.institutionPhone is string && data.institutionPhone.size() <= 40
+      && data.institutionEmail is string && data.institutionEmail.size() <= 100
+      && data.headmasterName is string && data.headmasterName.size() <= 100
+      && data.headmasterNip is string && data.headmasterNip.size() <= 40
+      && data.sarprasCoordinator is string && data.sarprasCoordinator.size() <= 100
+      && data.academicYear is string && data.academicYear.size() >= 4 && data.academicYear.size() <= 30
+      && data.logoPreset in ['shield', 'building', 'book', 'compass', 'custom']
+      && data.logoUrl is string && data.logoUrl.size() <= 32000
+      && data.seededDemo is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidRoom(data) {
+      return data.keys().hasAll([
+        'ownerId', 'code', 'name', 'type', 'capacity', 'picName',
+        'picContact', 'floor', 'condition', 'notes', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'code', 'name', 'type', 'capacity', 'picName',
+        'picContact', 'floor', 'condition', 'notes', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.code is string && data.code.size() >= 1 && data.code.size() <= 40
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+      && data.type in ['Lab Pengujian', 'Ruang Preparasi', 'Ruang Sampling', 'Ruang Kalibrasi', 'Kantor', 'Gudang', 'Lainnya']
+      && data.capacity is number && data.capacity >= 0 && data.capacity <= 10000
+      && data.picName is string && data.picName.size() >= 1 && data.picName.size() <= 100
+      && data.picContact is string && data.picContact.size() <= 60
+      && data.floor is string && data.floor.size() <= 60
+      && data.condition in ['Baik', 'Perlu Perbaikan', 'Renovasi']
+      && data.notes is string && data.notes.size() <= 500
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidAsset(data) {
+      return data.keys().hasAll([
+        'ownerId', 'code', 'name', 'category', 'roomId', 'roomName',
+        'quantity', 'availableQty', 'condition', 'procurementDate',
+        'fundingSource', 'unitPrice', 'brand', 'notes', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'code', 'name', 'category', 'roomId', 'roomName',
+        'quantity', 'availableQty', 'condition', 'procurementDate',
+        'fundingSource', 'unitPrice', 'brand', 'notes', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.code is string && data.code.size() >= 1 && data.code.size() <= 50
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+      && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+      && isValidId(data.roomId)
+      && data.roomName is string && data.roomName.size() >= 1 && data.roomName.size() <= 100
+      && data.quantity is number && data.quantity >= 0 && data.quantity <= 1000000
+      && data.availableQty is number && data.availableQty >= 0 && data.availableQty <= data.quantity
+      && data.condition in ['Baik', 'Rusak Ringan', 'Rusak Berat']
+      && data.procurementDate is string && data.procurementDate.size() >= 4 && data.procurementDate.size() <= 20
+      && data.fundingSource is string && data.fundingSource.size() >= 1 && data.fundingSource.size() <= 80
+      && data.unitPrice is number && data.unitPrice >= 0
+      && data.brand is string && data.brand.size() <= 80
+      && data.notes is string && data.notes.size() <= 500
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidLoan(data) {
+      return data.keys().hasAll([
+        'ownerId', 'loanCode', 'borrowerName', 'borrowerRole', 'borrowerContact',
+        'assetId', 'assetCode', 'assetName', 'quantity', 'borrowDate',
+        'dueDate', 'returnDate', 'purpose', 'status', 'returnCondition',
+        'notes', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'loanCode', 'borrowerName', 'borrowerRole', 'borrowerContact',
+        'assetId', 'assetCode', 'assetName', 'quantity', 'borrowDate',
+        'dueDate', 'returnDate', 'purpose', 'status', 'returnCondition',
+        'notes', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.loanCode is string && data.loanCode.size() >= 1 && data.loanCode.size() <= 50
+      && data.borrowerName is string && data.borrowerName.size() >= 1 && data.borrowerName.size() <= 100
+      && data.borrowerRole is string && data.borrowerRole.size() >= 1 && data.borrowerRole.size() <= 60
+      && data.borrowerContact is string && data.borrowerContact.size() <= 60
+      && isValidId(data.assetId)
+      && data.assetCode is string && data.assetCode.size() >= 1 && data.assetCode.size() <= 50
+      && data.assetName is string && data.assetName.size() >= 1 && data.assetName.size() <= 120
+      && data.quantity is number && data.quantity >= 1 && data.quantity <= 100000
+      && data.borrowDate is string && data.borrowDate.size() >= 4 && data.borrowDate.size() <= 20
+      && data.dueDate is string && data.dueDate.size() >= 4 && data.dueDate.size() <= 20
+      && data.returnDate is string && data.returnDate.size() <= 20
+      && data.purpose is string && data.purpose.size() >= 1 && data.purpose.size() <= 250
+      && data.status in ['Dipinjam', 'Terlambat', 'Dikembalikan']
+      && data.returnCondition is string && data.returnCondition.size() <= 60
+      && data.notes is string && data.notes.size() <= 500
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidMaintenance(data) {
+      return data.keys().hasAll([
+        'ownerId', 'ticketCode', 'assetId', 'assetCode', 'assetName',
+        'type', 'scheduledDate', 'completedDate', 'technician',
+        'estimatedCost', 'actualCost', 'status', 'description',
+        'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'ticketCode', 'assetId', 'assetCode', 'assetName',
+        'type', 'scheduledDate', 'completedDate', 'technician',
+        'estimatedCost', 'actualCost', 'status', 'description',
+        'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ticketCode is string && data.ticketCode.size() >= 1 && data.ticketCode.size() <= 50
+      && isValidId(data.assetId)
+      && data.assetCode is string && data.assetCode.size() >= 1 && data.assetCode.size() <= 50
+      && data.assetName is string && data.assetName.size() >= 1 && data.assetName.size() <= 120
+      && data.type in ['Perbaikan', 'Perawatan Rutin', 'Kalibrasi', 'Penggantian Suku Cadang']
+      && data.scheduledDate is string && data.scheduledDate.size() >= 4 && data.scheduledDate.size() <= 20
+      && data.completedDate is string && data.completedDate.size() <= 20
+      && data.technician is string && data.technician.size() >= 1 && data.technician.size() <= 100
+      && data.estimatedCost is number && data.estimatedCost >= 0
+      && data.actualCost is number && data.actualCost >= 0
+      && data.status in ['Terjadwal', 'Dalam Proses', 'Selesai', 'Dibatalkan']
+      && data.description is string && data.description.size() >= 1 && data.description.size() <= 500
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidActivity(data) {
+      return data.keys().hasAll([
+        'ownerId', 'module', 'action', 'detail', 'actorName', 'timestampStr', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'module', 'action', 'detail', 'actorName', 'timestampStr', 'createdAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.module in ['Aset', 'Ruangan', 'Peminjaman', 'Perawatan', 'Pengaturan']
+      && data.action is string && data.action.size() >= 1 && data.action.size() <= 80
+      && data.detail is string && data.detail.size() >= 1 && data.detail.size() <= 250
+      && data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 100
+      && data.timestampStr is string && data.timestampStr.size() >= 1 && data.timestampStr.size() <= 40
+      && data.createdAt is timestamp;
+    }
+
+    // Workspaces Collection
+    match /workspaces/{workspaceId} {
+      allow get: if isSignedIn() && isValidId(workspaceId) && (workspaceId == request.auth.uid || (resource != null && existing().ownerId == request.auth.uid) || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn()
+        && isValidId(workspaceId)
+        && isValidWorkspace(incoming())
+        && incoming().ownerId == request.auth.uid
+        && workspaceId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(workspaceId)
+        && isValidWorkspace(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() || (
+            existing().ownerId == request.auth.uid && (
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'institutionName', 'institutionAddress', 'institutionPhone',
+                'institutionEmail', 'headmasterName', 'headmasterNip',
+                'sarprasCoordinator', 'academicYear', 'logoPreset',
+                'logoUrl', 'updatedAt'
+              ]) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['seededDemo', 'updatedAt'])
+            )
+          )
+        );
+      allow delete: if isAdmin() && isValidId(workspaceId);
+
+      // Rooms Subcollection
+      match /rooms/{roomId} {
+        allow get: if isSignedIn() && isValidId(workspaceId) && isValidId(roomId) && (isWorkspaceOwner(workspaceId) || isAdmin());
+        allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+        allow create: if isSignedIn()
+          && isValidId(workspaceId)
+          && isValidId(roomId)
+          && isValidRoom(incoming())
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && (isWorkspaceOwnerAfter(workspaceId) || isAdmin());
+        allow update: if isSignedIn()
+          && isValidId(workspaceId)
+          && isValidId(roomId)
+          && isValidRoom(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            isAdmin() || (
+              isWorkspaceOwner(workspaceId)
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'code', 'name', 'type', 'capacity', 'picName',
+                'picContact', 'floor', 'condition', 'notes', 'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isSignedIn() && isValidId(workspaceId) && isValidId(roomId) && (isWorkspaceOwner(workspaceId) || isAdmin());
+      }
+
+      // Assets Subcollection
+      match /assets/{assetId} {
+        allow get: if isSignedIn() && isValidId(workspaceId) && isValidId(assetId) && (isWorkspaceOwner(workspaceId) || isAdmin());
+        allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+        allow create: if isSignedIn()
+          && isValidId(workspaceId)
+          && isValidId(assetId)
+          && isValidAsset(incoming())
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/workspaces/$(workspaceId)/rooms/$(incoming().roomId))
+          && (isWorkspaceOwnerAfter(workspaceId) || isAdmin());
+        allow update: if isSignedIn()
+          && isValidId(workspaceId)
+          && isValidId(assetId)
+          && isValidAsset(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            isAdmin() || (
+              isWorkspaceOwner(workspaceId) && (
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'code', 'name', 'category', 'roomId', 'roomName',
+                  'quantity', 'availableQty', 'condition', 'procurementDate',
+                  'fundingSource', 'unitPrice', 'brand', 'notes', 'updatedAt'
+                ]) ||
+                incoming().diff(existing()).affectedKeys().hasOnly(['availableQty', 'condition', 'updatedAt'])
+              )
+            )
+          );
+        allow delete: if isSignedIn() && isValidId(workspaceId) && isValidId(assetId) && (isWorkspaceOwner(workspaceId) || isAdmin());
+      }
+
+      // Loans Subcollection
+      match /loans/{loanId} {
+        allow get: if isSignedIn() && isValidId(workspaceId) && isValidId(loanId) && (isWorkspaceOwner(workspaceId) || isAdmin());
+        allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+        allow create: if isSignedIn()
+          && isValidId(workspaceId)
+          && isValidId(loanId)
+          && isValidLoan(incoming())
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/workspaces/$(workspaceId)/assets/$(incoming().assetId))
+          && (isWorkspaceOwnerAfter(workspaceId) || isAdmin());
+        allow update: if isSignedIn()
+          && isValidId(workspaceId)
+          && isValidId(loanId)
+          && isValidLoan(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            isAdmin() || (
+              isWorkspaceOwner(workspaceId)
+              && existing().status != 'Dikembalikan'
+              && (
+                incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
+                incoming().diff(existing()).affectedKeys().hasOnly(['status', 'returnDate', 'returnCondition', 'notes', 'updatedAt'])
+              )
+            )
+          );
+        allow delete: if isSignedIn() && isValidId(workspaceId) && isValidId(loanId) && (isWorkspaceOwner(workspaceId) || isAdmin());
+      }
+
+      // Maintenance Subcollection
+      match /maintenance/{maintenanceId} {
+        allow get: if isSignedIn() && isValidId(workspaceId) && isValidId(maintenanceId) && (isWorkspaceOwner(workspaceId) || isAdmin());
+        allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+        allow create: if isSignedIn()
+          && isValidId(workspaceId)
+          && isValidId(maintenanceId)
+          && isValidMaintenance(incoming())
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/workspaces/$(workspaceId)/assets/$(incoming().assetId))
+          && (isWorkspaceOwnerAfter(workspaceId) || isAdmin());
+        allow update: if isSignedIn()
+          && isValidId(workspaceId)
+          && isValidId(maintenanceId)
+          && isValidMaintenance(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            isAdmin() || (
+              isWorkspaceOwner(workspaceId)
+              && !(existing().status in ['Selesai', 'Dibatalkan'])
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'type', 'scheduledDate', 'completedDate', 'technician',
+                'estimatedCost', 'actualCost', 'status', 'description', 'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isSignedIn() && isValidId(workspaceId) && isValidId(maintenanceId) && (isWorkspaceOwner(workspaceId) || isAdmin());
+      }
+
+      // Activity Logs Subcollection
+      match /activities/{activityId} {
+        allow get: if isSignedIn() && isValidId(workspaceId) && isValidId(activityId) && (isWorkspaceOwner(workspaceId) || isAdmin());
+        allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+        allow create: if isSignedIn()
+          && isValidId(workspaceId)
+          && isValidId(activityId)
+          && isValidActivity(incoming())
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && (isWorkspaceOwnerAfter(workspaceId) || isAdmin());
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(workspaceId) && isValidId(activityId) && (isWorkspaceOwner(workspaceId) || isAdmin());
+      }
+    }
+  }
+}
